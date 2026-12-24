@@ -6,8 +6,9 @@
   <title>Spectrum Vision IPTV HDR 4K PRO — Нативный видео- и IPTV-плеер для Windows</title>
   <meta name="description" content="Spectrum Vision IPTV HDR 4K PRO — нативный C++20 плеер на Direct3D 11 / Direct2D 1.1 и libmpv. 10-bit HDR10, Ambilight, AMD FidelityFX CAS, 2-фазный Сканер ТВ, Телегид и буфер IPTV строго в ОЗУ." />
   <meta property="og:title" content="Spectrum Vision IPTV HDR 4K PRO" />
-  <meta property="og:description" content="Нативный C++20 кинотеатр 4K HDR10 и IPTV-плеер для Windows 10/11 (x64)." />
-  <meta property="og:image" content="screenshots/home.png" />
+  <meta property="og:description" content="Нативный C++20 кинотеатр 4K HDR10 и IPTV-плеер для Windows 10/11 (x64). 60–165 FPS, Ambilight, Сканер ТВ и буфер в ОЗУ." />
+  <meta property="og:image" content="https://spectrum-vision.github.io/screenshots/home.png" />
+  <meta property="og:type" content="website" />
   <meta name="theme-color" content="#050507" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,6 +16,14 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- In-App Browser Notice (automatically shown inside VK / Telegram / WebView) -->
+  <div class="inapp-banner" id="inappBanner" hidden>
+    <div class="wrap inapp-inner">
+      <span>Вы открыли сайт во встроенном браузере (ВК / Telegram) — он может блокировать скачивание <code>.exe</code>. Нажмите <strong>⋮ → «Открыть в браузере»</strong> или откройте страницу <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>.</span>
+      <button type="button" class="inapp-close" id="inappClose" aria-label="Скрыть">✕</button>
+    </div>
+  </div>
+
   <!-- Top Bar -->
   <header class="topbar" id="top">
     <div class="wrap topbar-inner">
@@ -27,15 +36,16 @@
       <nav class="nav" id="mainNav" aria-label="Разделы сайта">
         <a href="#hdr">4K HDR</a>
         <a href="#iptv">IPTV и Сканер</a>
-        <a href="#audio">ОЗУ и Звук</a>
+        <a href="#audio">ОЗУ и Подбор</a>
         <a href="#themes">Темы</a>
-        <a href="#screens">Все 12 экранов</a>
+        <a href="#screens">12 экранов</a>
+        <a href="#faq">FAQ</a>
         <a href="#download">Скачать</a>
       </nav>
 
       <div class="topbar-right">
         <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k" target="_blank" rel="noopener noreferrer" class="link-quiet">GitHub ↗</a>
-        <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest/download/SpectrumVision_Setup.exe" class="btn-solid btn-compact">
+        <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest/download/SpectrumVision_Setup.exe" target="_blank" rel="noopener noreferrer" class="btn-solid btn-compact" data-download-trigger>
           Скачать .exe
         </a>
         <button type="button" class="burger" id="navToggle" aria-label="Меню" aria-expanded="false">
@@ -70,9 +80,9 @@
             </p>
 
             <div class="hero-actions">
-              <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest/download/SpectrumVision_Setup.exe" class="btn-solid">
+              <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest/download/SpectrumVision_Setup.exe" target="_blank" rel="noopener noreferrer" class="btn-solid" data-download-trigger>
                 Скачать SpectrumVision_Setup.exe
-                <span class="btn-sub" data-version>v1.0.6</span>
+                <span class="btn-sub"><span data-version>v1.0.6</span> · 128 МБ</span>
               </a>
               <a href="#screens" class="btn-outline">
                 Все 12 скриншотов ↓
@@ -80,8 +90,8 @@
             </div>
           </div>
 
-          <!-- Reference Hardware Spec Plate -->
-          <aside class="spec-plate" aria-label="Ключевые характеристики">
+          <!-- Reference Hardware Spec Plate (Smoked Glass) -->
+          <aside class="spec-plate smoked-glass" aria-label="Ключевые характеристики">
             <div class="spec-plate-head">
               <span>АРХИТЕКТУРА PRO</span>
               <span class="mono">WIN64 / NATIVE</span>
@@ -119,8 +129,8 @@
           </aside>
         </div>
 
-        <!-- Cinema Monitor Frame: Home Screenshot -->
-        <div class="monitor-stage" id="heroMonitor" data-ambilight="cinema">
+        <!-- Cinema Monitor Frame with Dynamic Ambilight -->
+        <div class="monitor-stage smoked-glass" id="heroMonitor" data-ambilight="cinema">
           <div class="monitor-bleed" aria-hidden="true"></div>
           <div class="monitor-bar">
             <div class="monitor-meta">
@@ -129,8 +139,9 @@
             </div>
             <div class="ambilight-control" role="group" aria-label="Подсветка Ambilight">
               <span class="mono muted">AMBILIGHT</span>
-              <button type="button" class="seg-btn active" data-ambi="cinema">Вкл</button>
+              <button type="button" class="seg-btn active" data-ambi="cinema">Оптик-Ореол</button>
               <button type="button" class="seg-btn" data-ambi="warm">HDR Тёплый</button>
+              <button type="button" class="seg-btn" data-ambi="aurora">Aurora</button>
               <button type="button" class="seg-btn" data-ambi="off">Выкл</button>
             </div>
           </div>
@@ -148,7 +159,7 @@
     </section>
 
     <!-- CHAPTER 01: 4K HDR10, AMBILIGHT & GPU PIPELINE -->
-    <section class="chapter" id="hdr">
+    <section class="chapter reveal" id="hdr">
       <div class="wrap">
         <div class="chapter-header">
           <span class="chapter-num">01 / ВИДЕО И 4K HDR10</span>
@@ -178,7 +189,7 @@
           </div>
 
           <div class="editorial-list">
-            <article class="dossier-item dossier-highlight">
+            <article class="dossier-item dossier-highlight smoked-glass">
               <div class="dossier-top">
                 <span class="mono amber">HDR10 PQ · 10-BIT</span>
                 <span class="mono muted">ANTI-CLIP SPLINE</span>
@@ -229,7 +240,7 @@
     </section>
 
     <!-- CHAPTER 02: IPTV, EPG & 2-PHASE HYBRID TV SCANNER -->
-    <section class="chapter chapter-surface" id="iptv">
+    <section class="chapter chapter-surface reveal" id="iptv">
       <div class="wrap">
         <div class="chapter-header">
           <span class="chapter-num">02 / IPTV, ТЕЛЕГИД И СКАНЕР ТВ</span>
@@ -239,7 +250,6 @@
           </p>
         </div>
 
-        <!-- 3 Real IPTV Screenshots Always Visible -->
         <div class="trio-frames">
           <figure class="frame-box">
             <img src="screenshots/iptv_folders.png" alt="Раздел ТВ / IPTV — категории, Мастер, Телегид и Сканер ТВ" data-gallery-index="1" loading="lazy" />
@@ -290,27 +300,86 @@
             <h3>Отсев битых потоков, EPG и ручной редактор</h3>
             <p>
               Фильтр мгновенно отсеивает зацикленные HLS-заглушки (<code>#EXT-X-ENDLIST</code>, сегменты <code>&lt;12 КБ</code> / <code>&lt;120 Кбит/с</code>, <code>nosignal</code>/<code>promo</code>), а кнопка <strong>«🚫 Заглушка»</strong> заносит их в локальный <code>iptv_blacklist.tsv</code>.
-              Телегид (EPG) работает напрямую без прокси с прогресс-баром текущей передачи и кэшем официальных логотипов. Любой канал можно отредактировать вручную (название, URL, категория, зеркала) — правки переживают перезапуски.
+              Телегид (EPG) работает напрямую без прокси с прогресс-баром текущей передачи и кэшем официальных логотипов. Любой канал можно отредактировать вручную — правки переживают перезапуски.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 03: RAM-ONLY BUFFER, HI-RES AUDIO, MUSIC & GAMEPAD -->
-    <section class="chapter" id="audio">
+    <!-- CHAPTER 03: RAM-ONLY BUFFER, PC PROFILE CALCULATOR & AUDIO -->
+    <section class="chapter reveal" id="audio">
       <div class="wrap">
         <div class="chapter-header">
-          <span class="chapter-num">03 / ОЗУ, ЗВУК И УПРАВЛЕНИЕ</span>
-          <h2>Ноль записи на SSD, студийный звук и консольный комфорт</h2>
+          <span class="chapter-num">03 / ОЗУ, ПОДБОР ПРОФИЛЯ И ЗВУК</span>
+          <h2>Ноль записи на SSD, точный подбор настроек и студийный звук</h2>
           <p>
-            Буферизация IPTV работает строго в оперативной памяти (<code>cache-on-disk=no</code>), а звук и управление продуманы как для наушников и Hi-Fi-систем, так и для ТВ с геймпадом.
+            Буферизация IPTV работает строго в оперативной памяти (<code>cache-on-disk=no</code>). Ниже можно изучить 4 профиля буфера, подобрать оптимальный конфиг под свой ПК и посмотреть DSP-сцены.
           </p>
+        </div>
+
+        <!-- Interactive PC Profile & FPS/Buffer Configurator -->
+        <div class="configurator smoked-glass">
+          <div class="console-head">
+            <div>
+              <span class="mono amber">КАЛЬКУЛЯТОР ПРОФИЛЯ PRO</span>
+              <h3>Подберите оптимальные настройки под ваш ПК и интернет</h3>
+            </div>
+            <span class="mono muted">DIRECT2D 1.1 · RAM BUFFER</span>
+          </div>
+
+          <div class="cfg-controls">
+            <div class="cfg-group">
+              <span class="mono muted">МОНИТОР / ТВ</span>
+              <div class="cfg-pills" data-cfg="display">
+                <button type="button" class="seg-btn active" data-val="60">Full HD / 60 Гц</button>
+                <button type="button" class="seg-btn" data-val="165">120–165 Гц</button>
+                <button type="button" class="seg-btn" data-val="4k">4K HDR10</button>
+              </div>
+            </div>
+
+            <div class="cfg-group">
+              <span class="mono muted">ОБЪЁМ ОЗУ</span>
+              <div class="cfg-pills" data-cfg="ram">
+                <button type="button" class="seg-btn" data-val="4">4–8 ГБ</button>
+                <button type="button" class="seg-btn active" data-val="16">16 ГБ</button>
+                <button type="button" class="seg-btn" data-val="32">32+ ГБ</button>
+              </div>
+            </div>
+
+            <div class="cfg-group">
+              <span class="mono muted">СЕТЬ ДЛЯ IPTV</span>
+              <div class="cfg-pills" data-cfg="net">
+                <button type="button" class="seg-btn active" data-val="fiber">Кабель / Быстрый Wi-Fi</button>
+                <button type="button" class="seg-btn" data-val="sport">Спорт (мин. задержка)</button>
+                <button type="button" class="seg-btn" data-val="unstable">Нестабильный Wi-Fi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cfg-result">
+            <div class="cfg-stat">
+              <span class="mono muted">ЧАСТОТА UI LIQUID GLASS</span>
+              <strong class="mono" id="cfgFps">60 FPS · Direct2D 1.1</strong>
+            </div>
+            <div class="cfg-stat">
+              <span class="mono muted">РЕКОМЕНДУЕМЫЙ БУФЕР ОЗУ</span>
+              <strong class="mono amber" id="cfgBuf">АВТО (64 МБ / 20с)</strong>
+            </div>
+            <div class="cfg-stat">
+              <span class="mono muted">ВИДЕОМОДУЛИ GPU</span>
+              <strong id="cfgVideo">FidelityFX CAS + Ambilight</strong>
+            </div>
+            <div class="cfg-stat">
+              <span class="mono muted">ЗАПИСЬ НА SSD</span>
+              <strong class="mono ok-text">0 МБ/ч (cache-on-disk=no)</strong>
+            </div>
+          </div>
         </div>
 
         <div class="console-grid">
           <!-- Interactive RAM Buffer Console -->
-          <div class="console-box">
+          <div class="console-box smoked-glass">
             <div class="console-head">
               <div>
                 <span class="mono muted">CACHE-ON-DISK = NO</span>
@@ -351,7 +420,7 @@
           </div>
 
           <!-- Audio DSP Matrix -->
-          <div class="console-box">
+          <div class="console-box smoked-glass">
             <div class="console-head">
               <div>
                 <span class="mono muted">WASAPI EXCLUSIVE · MPV HI-RES</span>
@@ -418,8 +487,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER 04: 9 PROCEDURAL THEMES -->
-    <section class="chapter chapter-surface" id="themes">
+    <!-- CHAPTER 04: 9 PROCEDURAL THEMES WITH LIVE AMBIENT PREVIEW -->
+    <section class="chapter chapter-surface reveal" id="themes">
       <div class="wrap">
         <div class="chapter-header">
           <span class="chapter-num">04 / 9 ТЕМ ОФОРМЛЕНИЯ</span>
@@ -431,14 +500,21 @@
           </p>
         </div>
 
-        <div class="theme-deck">
+        <div class="theme-deck smoked-glass" id="themeDeck" data-theme-ambient="glass">
+          <div class="theme-deck-glow" aria-hidden="true"></div>
           <div class="theme-deck-bar">
             <div class="theme-tabs" role="tablist" aria-label="Выбор темы предпросмотра">
               <button type="button" class="theme-tab active" data-theme="glass" role="tab" aria-selected="true">IPTV Glass 3D</button>
               <button type="button" class="theme-tab" data-theme="aurora" role="tab" aria-selected="false">Polar Aurora</button>
               <button type="button" class="theme-tab" data-theme="cyberpunk" role="tab" aria-selected="false">Cyberpunk</button>
             </div>
-            <button type="button" class="link-action" id="themeZoomBtn">Полный экран ⤢</button>
+            <div class="theme-right-tools">
+              <label class="glow-slider-label">
+                <span class="mono muted">ОРЕОЛ</span>
+                <input type="range" id="themeGlowRange" min="0" max="100" value="75" aria-label="Интенсивность подсветки Ambilight" />
+              </label>
+              <button type="button" class="link-action" id="themeZoomBtn">Полный экран ⤢</button>
+            </div>
           </div>
 
           <figure class="theme-main-frame">
@@ -449,7 +525,6 @@
             </figcaption>
           </figure>
 
-          <!-- All 3 theme previews visible side by side -->
           <div class="theme-mini-grid">
             <button type="button" class="theme-mini active" data-theme="glass">
               <img src="screenshots/theme_glass.png" alt="Тема IPTV Glass 3D" loading="lazy" />
@@ -469,7 +544,7 @@
     </section>
 
     <!-- CHAPTER 05: CONTACT SHEET — ALL 12 SCREENSHOTS VISIBLE -->
-    <section class="chapter" id="screens">
+    <section class="chapter reveal" id="screens">
       <div class="wrap">
         <div class="chapter-header">
           <span class="chapter-num">05 / ПОЛНЫЙ КОНТАКТ-ЛИСТ</span>
@@ -540,28 +615,83 @@
       </div>
     </section>
 
-    <!-- CHAPTER 06: DOWNLOAD, SHA-256, CHANGELOG v1.0.6 & HOTKEYS -->
-    <section class="chapter chapter-surface" id="download">
+    <!-- CHAPTER 06: FAQ -->
+    <section class="chapter chapter-surface reveal" id="faq">
       <div class="wrap">
         <div class="chapter-header">
-          <span class="chapter-num">06 / УСТАНОВКА И РЕЛИЗ <span data-version>v1.0.6</span></span>
+          <span class="chapter-num">06 / ЧАСТЫЕ ВОПРОСЫ</span>
+          <h2>Установка, безопасность и IPTV без сюрпризов</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Почему Windows SmartScreen показывает предупреждение при первом запуске?</summary>
+            <p>
+              Spectrum Vision — независимый проект без коммерческого EV-сертификата Microsoft, поэтому Windows автоматически предупреждает о новом <code>.exe</code>.
+              Нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong>. Установщик работает с правами обычного пользователя (<code>asInvoker</code>, без запроса UAC), а хэш <code>SHA-256</code> ниже всегда можно сверить на VirusTotal или Kaspersky OpenTIP.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Я открыл ссылку из ВКонтакте на телефоне, и файл не скачивается — что делать?</summary>
+            <p>
+              Встроенный браузер приложений ВКонтакте и Telegram блокирует прямую загрузку <code>.exe</code>. Нажмите на три точки (<strong>⋮</strong>) в углу экрана и выберите <strong>«Открыть в браузере»</strong> (Chrome / Яндекс / Safari) — или откройте <code>spectrum-vision.github.io</code> сразу на компьютере с Windows 10/11.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Не изнашивает ли постоянный просмотр IPTV мой SSD?</summary>
+            <p>
+              Нет. В плеере жёстко задан режим <code>cache-on-disk=no</code> — весь потоковый буфер (от 24 до 160 МБ в зависимости от выбранного профиля) хранится строго в оперативной памяти и исчезает при закрытии. На диск записываются только ваши настройки, кэш логотипов и локальные правки каналов.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Как работают обновления из России — нужен ли VPN?</summary>
+            <p>
+              VPN и прокси не нужны. Плеер раз в 10 минут тихо проверяет <code>version.txt</code> напрямую с GitHub (с полной защитой от работы офлайн). При выходе новой версии на верхнем триколоре появляется индикатор <code>↑ vX.Y.Z</code> — обновление устанавливается в один клик и само закрывает запущенный плеер перед распаковкой.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Можно ли подключать свои M3U-плейлисты и править ссылки каналов?</summary>
+            <p>
+              Да. В разделе ТВ / IPTV есть кнопка <strong>+M3U</strong>, пошаговый Мастер (8 округов РФ и жанры), 2-фазный «Сканер ТВ» для поиска живых зеркал и полноценный ручной редактор названия, URL и категории любого канала — все правки сохраняются локально и переживают обновления.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Удобно ли смотреть на большом телевизоре, подключённом к ПК?</summary>
+            <p>
+              Да: в шапке есть кнопка <strong>«Монитор 2»</strong> для мгновенного переноса видео на второй дисплей, поддерживается <strong>Per-Monitor DPI</strong>, таймер выключения ПК и консольный режим геймпада — удержание <code>RT</code> открывает 3D-радиальный навигатор каналов и категорий.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 07: DOWNLOAD, SHA-256, CHANGELOG v1.0.6 & HOTKEYS -->
+    <section class="chapter reveal" id="download">
+      <div class="wrap">
+        <div class="chapter-header">
+          <span class="chapter-num">07 / УСТАНОВКА И РЕЛИЗ <span data-version>v1.0.6</span></span>
           <h2>Скачать Spectrum Vision PRO</h2>
           <p>
-            Быстрая установка без прав администратора (<code>asInvoker</code>, без UAC). Плеер сам проверяет обновления раз в 10 минут напрямую с GitHub без VPN и обновляется в один клик.
+            Быстрая установка без прав администратора (<code>asInvoker</code>, без UAC) и обновление в один клик напрямую с GitHub.
           </p>
         </div>
 
-        <div class="release-panel">
+        <div class="release-panel smoked-glass">
           <div class="release-left">
             <div class="release-title-row">
               <h3>SpectrumVision_Setup.exe</h3>
-              <span class="mono amber" data-version>v1.0.6</span>
+              <span class="mono amber"><span data-version>v1.0.6</span> · 128 МБ</span>
             </div>
             <p class="release-desc">
               Установщик сам аккуратно закрывает запущенный плеер перед обновлением. При выходе новой версии на верхнем триколоре появляется индикатор <code>↑ vX.Y.Z</code>.
             </p>
             <div class="release-buttons">
-              <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest/download/SpectrumVision_Setup.exe" class="btn-solid">
+              <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest/download/SpectrumVision_Setup.exe" target="_blank" rel="noopener noreferrer" class="btn-solid" data-download-trigger>
                 Скачать установщик (.exe)
               </a>
               <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-outline">
@@ -569,7 +699,7 @@
               </a>
             </div>
             <div class="smartscreen-note">
-              <strong>Про Windows SmartScreen:</strong> независимый проект без коммерческого EV-сертификата Microsoft, поэтому при первом запуске Windows может показать стандартное предупреждение. Нажмите <em>«Подробнее» → «Выполнить в любом случае»</em>. Контрольную сумму всегда можно проверить на
+              <strong>Проверка безопасности:</strong> файл можно сверить по <code>SHA-256</code> на
               <a href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer">VirusTotal</a> или
               <a href="https://opentip.kaspersky.com/" target="_blank" rel="noopener noreferrer">Kaspersky OpenTIP</a>.
             </div>
@@ -597,7 +727,7 @@
 
         <div class="bottom-two-col">
           <!-- Changelog -->
-          <div class="ref-box">
+          <div class="ref-box smoked-glass">
             <div class="ref-head">
               <h3>Изменения в <span data-version>v1.0.6</span></h3>
               <span class="mono muted">22 ИСПРАВЛЕНИЯ</span>
@@ -614,7 +744,7 @@
           </div>
 
           <!-- Hotkeys -->
-          <div class="ref-box">
+          <div class="ref-box smoked-glass">
             <div class="ref-head">
               <h3>Горячие клавиши</h3>
               <span class="mono muted">КЛАВИАТУРА · МЫШЬ · ГЕЙМПАД</span>
@@ -656,10 +786,19 @@
     </div>
   </footer>
 
+  <!-- Download Status Toast (Helpful fallback for VK / Mobile browsers) -->
+  <div class="dl-toast smoked-glass" id="dlToast" role="status" aria-live="polite" hidden>
+    <div class="dl-toast-body">
+      <strong>Загрузка SpectrumVision_Setup.exe (128 МБ)</strong>
+      <span>Если не началась (например, из приложения ВК) — откройте <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a> или перейдите в Chrome.</span>
+    </div>
+    <button type="button" class="inapp-close" id="dlToastClose" aria-label="Закрыть">✕</button>
+  </div>
+
   <!-- Fullscreen Cinema Lightbox -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Просмотр скриншота">
     <div class="lb-backdrop" data-close-lightbox></div>
-    <div class="lb-shell">
+    <div class="lb-shell smoked-glass">
       <div class="lb-top">
         <div class="lb-heading">
           <span class="mono muted" id="lbCounter">01 / 12</span>
