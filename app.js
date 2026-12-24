@@ -64,7 +64,36 @@
     }
   ];
 
-  // 1. Mobile Navigation
+  // 1. Detect In-App Browsers (VK / Telegram / Instagram / Android WebView)
+  const inappBanner = document.getElementById('inappBanner');
+  const inappClose = document.getElementById('inappClose');
+  const ua = navigator.userAgent || '';
+  if (inappBanner && /(VKAndroidApp|VKClient|Telegram|Instagram|FBAN|FBAV|; wv\))/i.test(ua)) {
+    inappBanner.hidden = false;
+  }
+  if (inappClose && inappBanner) {
+    inappClose.addEventListener('click', () => { inappBanner.hidden = true; });
+  }
+
+  // 2. Download Feedback Toast
+  const dlToast = document.getElementById('dlToast');
+  const dlToastClose = document.getElementById('dlToastClose');
+  let toastTimer = null;
+
+  document.querySelectorAll('[data-download-trigger]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!dlToast) return;
+      dlToast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { dlToast.hidden = true; }, 9000);
+    });
+  });
+
+  if (dlToastClose && dlToast) {
+    dlToastClose.addEventListener('click', () => { dlToast.hidden = true; });
+  }
+
+  // 3. Mobile Navigation
   const navToggle = document.getElementById('navToggle');
   const mainNav = document.getElementById('mainNav');
   if (navToggle && mainNav) {
@@ -80,7 +109,7 @@
     });
   }
 
-  // 2. Hero Monitor Ambilight Toggle
+  // 4. Hero Monitor Ambilight Toggle
   const heroMonitor = document.getElementById('heroMonitor');
   const ambiBtns = document.querySelectorAll('[data-ambi]');
   ambiBtns.forEach((btn) => {
@@ -91,7 +120,52 @@
     });
   });
 
-  // 3. RAM-Only IPTV Buffer Switcher
+  // 5. Interactive PC Profile & FPS / Buffer Configurator
+  const cfgState = { display: '60', ram: '16', net: 'fiber' };
+  const cfgFps = document.getElementById('cfgFps');
+  const cfgBuf = document.getElementById('cfgBuf');
+  const cfgVideo = document.getElementById('cfgVideo');
+
+  function updateConfigurator() {
+    if (!cfgFps || !cfgBuf || !cfgVideo) return;
+
+    if (cfgState.display === '165') {
+      cfgFps.textContent = '120–165 FPS · Direct2D 1.1 ULTRA';
+      cfgVideo.textContent = 'Frame Gen (GPU / RIFE x2) + CAS + Ambilight';
+    } else if (cfgState.display === '4k') {
+      cfgFps.textContent = '60–120 FPS · 10-bit HDR10 PQ';
+      cfgVideo.textContent = 'SPECTRUM HDR PRO (Anti-Clip) + CAS + Ambilight';
+    } else {
+      cfgFps.textContent = '60 FPS · Direct2D 1.1';
+      cfgVideo.textContent = 'FidelityFX CAS + Ambilight Оптик-Ореол';
+    }
+
+    if (cfgState.net === 'sport') {
+      cfgBuf.textContent = 'Быстрый эфир (24 МБ / 6с)';
+    } else if (cfgState.net === 'unstable') {
+      cfgBuf.textContent = cfgState.ram === '4'
+        ? 'Сбалансированный (80 МБ / 25с)'
+        : 'Анти-фриз Макс (160 МБ / 40с)';
+    } else {
+      cfgBuf.textContent = cfgState.ram === '32' || cfgState.display === '4k'
+        ? 'Сбалансированный (80 МБ / 25с)'
+        : 'АВТО (64 МБ / 20с)';
+    }
+  }
+
+  document.querySelectorAll('.cfg-pills').forEach((group) => {
+    const key = group.getAttribute('data-cfg');
+    group.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cfgState[key] = btn.getAttribute('data-val');
+        group.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+        updateConfigurator();
+      });
+    });
+  });
+  updateConfigurator();
+
+  // 6. RAM-Only IPTV Buffer Switcher
   const BUFFERS = {
     auto: {
       mem: '64 МБ',
@@ -147,7 +221,7 @@
     });
   });
 
-  // 4. Interactive Theme Deck
+  // 7. Interactive Theme Deck + Live Ambient Glow Intensity
   const THEMES = {
     glass: {
       src: 'screenshots/theme_glass.png',
@@ -169,10 +243,12 @@
     }
   };
 
+  const themeDeck = document.getElementById('themeDeck');
   const themeImg = document.getElementById('themePreviewImg');
   const themeTitle = document.getElementById('themePreviewTitle');
   const themeDesc = document.getElementById('themePreviewDesc');
   const themeZoomBtn = document.getElementById('themeZoomBtn');
+  const themeGlowRange = document.getElementById('themeGlowRange');
   const themeControls = document.querySelectorAll('[data-theme]');
   let activeThemeIdx = 11;
 
@@ -180,10 +256,15 @@
     const t = THEMES[key];
     if (!t) return;
     activeThemeIdx = t.index;
+    if (themeDeck) themeDeck.setAttribute('data-theme-ambient', key);
     if (themeImg) {
-      themeImg.src = t.src;
-      themeImg.alt = `Тема оформления ${t.title}`;
-      themeImg.setAttribute('data-gallery-index', String(t.index));
+      themeImg.style.opacity = '0.35';
+      setTimeout(() => {
+        themeImg.src = t.src;
+        themeImg.alt = `Тема оформления ${t.title}`;
+        themeImg.setAttribute('data-gallery-index', String(t.index));
+        themeImg.style.opacity = '1';
+      }, 110);
     }
     if (themeTitle) themeTitle.textContent = t.title;
     if (themeDesc) themeDesc.textContent = t.desc;
@@ -200,8 +281,13 @@
   if (themeZoomBtn) {
     themeZoomBtn.addEventListener('click', () => openLightbox(activeThemeIdx));
   }
+  if (themeGlowRange && themeDeck) {
+    themeGlowRange.addEventListener('input', () => {
+      themeDeck.style.setProperty('--glow-strength', String(Number(themeGlowRange.value) / 100));
+    });
+  }
 
-  // 5. Contact Sheet Filter
+  // 8. Contact Sheet Filter
   const filterBtns = document.querySelectorAll('[data-filter]');
   const cards = document.querySelectorAll('.sheet-card');
   filterBtns.forEach((btn) => {
@@ -215,7 +301,7 @@
     });
   });
 
-  // 6. Fullscreen Lightbox (Keyboard + Touch Swipe)
+  // 9. Fullscreen Lightbox (Keyboard + Touch Swipe)
   const lightbox = document.getElementById('lightbox');
   const lbImage = document.getElementById('lbImage');
   const lbTitle = document.getElementById('lbTitle');
@@ -285,7 +371,7 @@
     }, { passive: true });
   }
 
-  // 7. Copy SHA-256
+  // 10. Copy SHA-256
   const copyBtn = document.getElementById('copyShaBtn');
   const shaEl = document.getElementById('shaValue');
   if (copyBtn && shaEl) {
@@ -305,7 +391,21 @@
     });
   }
 
-  // 8. Auto-sync version.txt on GitHub Pages
+  // 11. Subtle Scroll-Reveal
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  }
+
+  // 12. Auto-sync version.txt from main release repository
   (async () => {
     try {
       const res = await fetch('https://raw.githubusercontent.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/main/version.txt', { cache: 'no-store' });
