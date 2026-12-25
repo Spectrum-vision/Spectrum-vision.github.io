@@ -781,6 +781,10 @@
         <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest" target="_blank" rel="noopener noreferrer">Релизы</a>
         <a href="https://vk.ru/thepasechnik" target="_blank" rel="noopener noreferrer">VK автора</a>
+        <button type="button" class="footer-stats-btn" id="openStatsBtn" hidden>
+          <span class="rec-dot stats-dot" aria-hidden="true"></span>
+          <span class="mono" id="footerStatsText"></span>
+        </button>
         <a href="#top">Наверх ↑</a>
       </div>
     </div>
@@ -793,6 +797,42 @@
       <span>Если не началась (например, из приложения ВК) — откройте <a href="https://github.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a> или перейдите в Chrome.</span>
     </div>
     <button type="button" class="inapp-close" id="dlToastClose" aria-label="Закрыть">✕</button>
+  </div>
+
+  <!-- Live Site Analytics Modal (?stats or footer badge) -->
+  <div class="stats-modal" id="statsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Статистика посещений сайта">
+    <div class="lb-backdrop" data-close-stats></div>
+    <div class="stats-shell smoked-glass">
+      <div class="lb-top">
+        <div class="lb-heading">
+          <span class="mono amber">АНАЛИТИКА</span>
+          <strong>Посещаемость spectrum-vision.github.io</strong>
+        </div>
+        <button type="button" class="lb-close" data-close-stats aria-label="Закрыть">✕</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stats-card">
+          <span class="mono muted">УНИКАЛЬНЫХ ПОСЕТИТЕЛЕЙ</span>
+          <strong class="mono" id="statUniques">—</strong>
+        </div>
+        <div class="stats-card">
+          <span class="mono muted">ВСЕГО ПРОСМОТРОВ</span>
+          <strong class="mono" id="statViews">—</strong>
+        </div>
+        <div class="stats-card">
+          <span class="mono muted">ЧИТАЛИ 20+ СЕК / ДОЛИСТАЛИ</span>
+          <strong class="mono" id="statEngaged">—</strong>
+        </div>
+        <div class="stats-card">
+          <span class="mono muted">КЛИКОВ «СКАЧАТЬ .EXE»</span>
+          <strong class="mono amber" id="statDownloads">—</strong>
+        </div>
+      </div>
+      <div class="stats-foot">
+        <span class="muted">Открытие по ссылке <code>?stats</code> не накручивает просмотры.</span>
+        <button type="button" class="copy-chip" id="refreshStatsBtn">Обновить ↻</button>
+      </div>
+    </div>
   </div>
 
   <!-- Fullscreen Cinema Lightbox -->
