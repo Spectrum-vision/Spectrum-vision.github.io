@@ -405,7 +405,134 @@
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
   }
 
-  // 12. Auto-sync version.txt from main release repository
+  // 12. Lightweight Live Visit & Download Analytics (Abacus API, zero cookies/registration)
+  const STATS_NS = 'spectrum-vision.github.io';
+  const STATS_API = 'https://abacus.jasoncameron.dev';
+  const openStatsBtn = document.getElementById('openStatsBtn');
+  const footerStatsText = document.getElementById('footerStatsText');
+  const statsModal = document.getElementById('statsModal');
+  const statUniques = document.getElementById('statUniques');
+  const statViews = document.getElementById('statViews');
+  const statEngaged = document.getElementById('statEngaged');
+  const statDownloads = document.getElementById('statDownloads');
+  const refreshStatsBtn = document.getElementById('refreshStatsBtn');
+
+  const isStatsView = new URLSearchParams(window.location.search).has('stats');
+  const isLocalHost = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+  async function counterCall(action, key) {
+    try {
+      const res = await fetch(`${STATS_API}/${action}/${STATS_NS}/${key}`, { cache: 'no-store' });
+      if (!res.ok) return 0;
+      const data = await res.json();
+      return typeof data.value === 'number' ? data.value : 0;
+    } catch {
+      return null;
+    }
+  }
+
+  function renderStats(u, v, e, d) {
+    if (u === null && v === null && e === null && d === null) return;
+    const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('ru-RU') : '0');
+    if (statUniques) statUniques.textContent = fmt(u);
+    if (statViews) statViews.textContent = fmt(v);
+    if (statEngaged) statEngaged.textContent = fmt(e);
+    if (statDownloads) statDownloads.textContent = fmt(d);
+    if (footerStatsText && openStatsBtn) {
+      footerStatsText.textContent = `Посетителей: ${fmt(u)} · Скачиваний: ${fmt(d)}`;
+      openStatsBtn.hidden = false;
+    }
+  }
+
+  function openStatsModal() {
+    if (!statsModal) return;
+    statsModal.classList.add('open');
+    statsModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeStatsModal() {
+    if (!statsModal) return;
+    statsModal.classList.remove('open');
+    statsModal.setAttribute('aria-hidden', 'true');
+  }
+
+  async function readAllStats() {
+    const [u, v, e, d] = await Promise.all([
+      counterCall('get', 'uniques'),
+      counterCall('get', 'views'),
+      counterCall('get', 'engaged'),
+      counterCall('get', 'downloads')
+    ]);
+    renderStats(u, v, e, d);
+  }
+
+  (async () => {
+    const shouldCount = !isStatsView && !isLocalHost;
+    let uniqueAction = 'get';
+    if (shouldCount) {
+      try {
+        if (!localStorage.getItem('sv_unique_v1')) {
+          uniqueAction = 'hit';
+          localStorage.setItem('sv_unique_v1', '1');
+        }
+      } catch {
+        uniqueAction = 'get';
+      }
+    }
+
+    const [u, v, e, d] = await Promise.all([
+      counterCall(uniqueAction, 'uniques'),
+      counterCall(shouldCount ? 'hit' : 'get', 'views'),
+      counterCall('get', 'engaged'),
+      counterCall('get', 'downloads')
+    ]);
+    renderStats(u, v, e, d);
+    if (isStatsView) openStatsModal();
+
+    // Count engaged readers (stayed 20s+ OR scrolled >60% of page, once per session)
+    if (shouldCount) {
+      let engagedSent = false;
+      const markEngaged = () => {
+        if (engagedSent) return;
+        engagedSent = true;
+        counterCall('hit', 'engaged').then((val) => {
+          if (statEngaged && typeof val === 'number') {
+            statEngaged.textContent = val.toLocaleString('ru-RU');
+          }
+        });
+      };
+      setTimeout(markEngaged, 20000);
+      window.addEventListener('scroll', () => {
+        if (engagedSent) return;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if (window.scrollY / maxScroll > 0.6) markEngaged();
+      }, { passive: true });
+    }
+  })();
+
+  // Count .exe download clicks (only on live site, not localhost)
+  document.querySelectorAll('[data-download-trigger]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!isLocalHost) {
+        counterCall('hit', 'downloads').then((val) => {
+          if (statDownloads && typeof val === 'number') {
+            statDownloads.textContent = val.toLocaleString('ru-RU');
+          }
+        });
+      }
+    });
+  });
+
+  if (openStatsBtn) openStatsBtn.addEventListener('click', () => { openStatsModal(); readAllStats(); });
+  if (refreshStatsBtn) refreshStatsBtn.addEventListener('click', readAllStats);
+  document.querySelectorAll('[data-close-stats]').forEach((el) => {
+    el.addEventListener('click', closeStatsModal);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && statsModal && statsModal.classList.contains('open')) closeStatsModal();
+  });
+
+  // 13. Auto-sync version.txt from main release repository
   (async () => {
     try {
       const res = await fetch('https://raw.githubusercontent.com/Aleksey-Pasechnik/Spectrum-vision-iptv-hdr-4k/main/version.txt', { cache: 'no-store' });
